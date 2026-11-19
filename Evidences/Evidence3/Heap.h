@@ -4,24 +4,29 @@
 #define Heap_h
 #include <vector>
 
-template <typename T>
+template <typename T, typename Compare>
 class Heap {
 private:
     vector<T> heap;
+    Compare comp; // decide la prioridad
+    long comparaciones; // contador de comparaciones
     void swap(int a, int b);
+    bool prioridad(int i, int j);
     void shiftDown(int aux);
+
 public:
-    Heap() {};
-    Heap(std::vector<T> list);
+    Heap():comparaciones(0) {};
+    Heap(vector<T> list);
     void push(T data);
     T pop();
     void print();
     void printTree(int index, int space);
+    long getComparaciones();
 };
 
 // shiftdown
-template <typename T>
-void Heap<T>::shiftDown(int aux) {
+template <typename T, typename Compare>
+void Heap<T, Compare>::shiftDown(int aux) {
     // obtener el ultimo parent
     int lastParent = heap.size() / 2 - 1;
     // iteramos mientras los hijos de aux sean padres
@@ -37,10 +42,10 @@ void Heap<T>::shiftDown(int aux) {
             // tiene dos hijos
             int second = aux * 2 + 2;
             // mayor prioridad
-            elder = (heap[first] > heap[second]) ? first : second;
+            elder = prioridad(first, second) ? first : second;
         }
         // comparar si el más grande de los hijos es mayor a aux
-        if (heap[elder] > heap[aux]) {
+        if (prioridad(elder, aux)) {
             // el mayor de los hijos es de mayor priodidad que el padre
             swap(aux, elder);
             // cambiar el valor de aux igual a elder
@@ -52,9 +57,10 @@ void Heap<T>::shiftDown(int aux) {
 }
 
 // constructor en base a una lista
-template <typename T>
-Heap<T>::Heap(std::vector<T> list) {
+template <typename T, typename Compare>
+Heap<T, Compare>::Heap(std::vector<T> list) {
     // actualizar heap con el valor de list
+    comparaciones =0;
     heap = list;
     // determinar cual es el último de los padres
     int lastParent = heap.size() / 2 - 1;
@@ -67,15 +73,29 @@ Heap<T>::Heap(std::vector<T> list) {
 }
 
 // swap function to swap two elements in the heap
-template <typename T>
-void Heap<T>::swap(int a, int b) {
+template <typename T, typename Compare>
+void Heap<T, Compare>::swap(int a, int b) {
     T temp = heap[a];
     heap[a] = heap[b];
     heap[b] = temp;
 }
 
-template <typename T>
-T Heap<T>::pop() {
+// compara dos posiciones del heap y cuenta la comparacion
+template<typename T, typename Compare>
+bool Heap<T, Compare>:: prioridad(int i, int j){
+    comparaciones++;
+    return comp(heap[i], heap[j]);
+
+}
+
+// Cuantas comparaciones se han hecho?
+template<typename T, typename Compare>
+long Heap<T, Compare>::getComparaciones(){
+    return comparaciones;
+}
+
+template <typename T, typename Compare>
+T Heap<T, Compare>::pop() {
     if (heap.size() > 0) {
         T data = heap[0];
         heap[0] = heap[heap.size()-1];
@@ -86,17 +106,17 @@ T Heap<T>::pop() {
     throw std::out_of_range("Heap is empty");
 }
 
-template <typename T>
-void Heap<T>::push(T data) {
+template <typename T, typename Compare>
+void Heap<T, Compare>::push(T data) {
     // agregar el elemento al final de lista
     heap.push_back(data);
     int index = heap.size()-1;
     // encuentrar el indice del padre
     int father = (index - 1) / 2;
     // iterar mientras el índice del padre sea mayor o igual a 0
-    while (father >= 0) {
+    while (index > 0) {
         // comparo si el valor del indice es mayor al valor del padre
-        if (heap[index] > heap[father]) {
+        if (prioridad(index,father)) {
             // si es mayor incrementar el valor
             swap(index, father);
             index = father;
@@ -110,8 +130,8 @@ void Heap<T>::push(T data) {
 }
 
 // print function to print the elements of the heap
-template <typename T>
-void Heap<T>::print() {
+template <typename T, typename Compare>
+void Heap<T, Compare>::print() {
     for (int i = 0; i < heap.size(); i++) {
         cout << heap[i] << " ";
     }
@@ -119,8 +139,8 @@ void Heap<T>::print() {
 }
 
 // print del tree
-template <typename T>
-void Heap<T>::printTree(int index, int space) {
+template <typename T, typename Compare>
+void Heap<T, Compare>::printTree(int index, int space) {
     if (index >= heap.size()) {
         return;
     }
