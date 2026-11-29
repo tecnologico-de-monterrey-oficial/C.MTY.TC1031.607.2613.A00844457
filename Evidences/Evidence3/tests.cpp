@@ -17,15 +17,20 @@ struct Menor {
 
 int main() {
 
-    // Impirme heap por niveles
+    //heap por nieveles
     vector<int> list{30, 50, 20, 90, 40, 80, 70};
     Heap<int, Mayor> maxHeap(list);
     cout << "Heap:" << endl;
     maxHeap.printTree(0, 0);
     cout << endl;
 
-    
-    // Prueba 1: MaxHeap
+    // Prueba: size, top y height
+    cout << "Prueba: size, top y height" << endl;
+    cout << "Resultado: " << maxHeap.size() << " " << maxHeap.top() << " " << maxHeap.height() << endl;
+    cout << "Esperado:  7 90 2" << endl;
+    cout << endl;
+
+    // Prueba1: MaxHeap
     cout << "Prueba 1: MaxHeap" << endl;
     cout << "Resultado: ";
     for (int i = 0; i < 7; i++) {
@@ -43,12 +48,28 @@ int main() {
         minHeap.push(list[i]);
     }
     cout << "Resultado: ";
+    
     for (int i = 0; i < 7; i++) {
         cout << minHeap.pop() << " ";
     }
     cout << endl;
     cout << "Esperado:  20 30 40 50 70 80 90" << endl;
     cout << "Comparaciones: " << minHeap.getComparaciones() << endl;
+    cout << endl;
+
+    // Prueba: heap vacio
+    cout << "Prueba: heap vacio" << endl;
+    Heap<int, Mayor> vacio;
+    cout << "Resultado: " << vacio.empty() << " " << vacio.size()<< " " << vacio.height()<< endl;
+    cout << "Esperado: 1 0 -1" << endl;
+    cout << endl;
+
+    // Prueba: un solo elemento
+    cout << "Prueba: un solo elemento" << endl;
+    Heap<int, Mayor> unoElemento;
+    unoElemento.push(42);
+    cout << "Resultado: altura " << unoElemento.height() << ", top " << unoElemento.top() << endl;
+    cout << "Esperado: altura 0, top 42" << endl;
 
     return 0;
 }

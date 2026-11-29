@@ -2,6 +2,9 @@
 // A00844457
 #ifndef Heap_h
 #define Heap_h
+#include <iostream>
+#include <stdexcept>
+using namespace std;
 #include <vector>
 
 template <typename T, typename Compare>
@@ -22,6 +25,10 @@ public:
     void print();
     void printTree(int index, int space);
     long getComparaciones();
+    T top();
+    int size();
+    bool empty();
+    int height();
 };
 
 // shiftdown
@@ -72,7 +79,7 @@ Heap<T, Compare>::Heap(std::vector<T> list) {
     }
 }
 
-// swap function to swap two elements in the heap
+//Swap
 template <typename T, typename Compare>
 void Heap<T, Compare>::swap(int a, int b) {
     T temp = heap[a];
@@ -80,7 +87,7 @@ void Heap<T, Compare>::swap(int a, int b) {
     heap[b] = temp;
 }
 
-// compara dos posiciones del heap y cuenta la comparacion
+// compara posiciones del heap y cuenta la comparacion
 template<typename T, typename Compare>
 bool Heap<T, Compare>:: prioridad(int i, int j){
     comparaciones++;
@@ -88,7 +95,7 @@ bool Heap<T, Compare>:: prioridad(int i, int j){
 
 }
 
-// Cuantas comparaciones se han hecho?
+// comparaciones realizadas
 template<typename T, typename Compare>
 long Heap<T, Compare>::getComparaciones(){
     return comparaciones;
@@ -129,7 +136,41 @@ void Heap<T, Compare>::push(T data) {
     }
 }
 
-// print function to print the elements of the heap
+// regresa el de mayor prioridad sin sacarlo
+template <typename T, typename Compare>
+T Heap<T, Compare>::top() {
+    if (heap.size() == 0) {
+        throw out_of_range("Heap is empty");
+    }
+    return heap[0];
+}
+
+// cantidad de elementos
+template <typename T, typename Compare>
+int Heap<T, Compare>::size() {
+    return heap.size();
+}
+
+// true si esta vacio
+template <typename T, typename Compare>
+bool Heap<T, Compare>::empty() {
+    return heap.size() == 0;
+}
+
+// altura del arbol: vacio = -1, un elemento = 0
+template <typename T, typename Compare>
+int Heap<T, Compare>::height() {
+    int h = -1;
+    int n = heap.size();
+    while (n > 0) {
+        n = n / 2;
+        h++;
+    }
+    return h;
+}
+
+
+// -------- Print tree ------------------------
 template <typename T, typename Compare>
 void Heap<T, Compare>::print() {
     for (int i = 0; i < heap.size(); i++) {
@@ -138,7 +179,7 @@ void Heap<T, Compare>::print() {
     cout << endl;
 }
 
-// print del tree
+
 template <typename T, typename Compare>
 void Heap<T, Compare>::printTree(int index, int space) {
     if (index >= heap.size()) {
