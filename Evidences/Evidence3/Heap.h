@@ -17,9 +17,11 @@ private:
     bool prioridad(int i, int j);
     void shiftDown(int aux);
 
+
 public:
     Heap():comparaciones(0) {};
     Heap(vector<T> list);
+    void shiftUp(int index);
     void push(T data);
     T pop();
     void print();
@@ -113,27 +115,28 @@ T Heap<T, Compare>::pop() {
     throw std::out_of_range("Heap is empty");
 }
 
+// shiftup
 template <typename T, typename Compare>
-void Heap<T, Compare>::push(T data) {
-    // agregar el elemento al final de lista
-    heap.push_back(data);
-    int index = heap.size()-1;
-    // encuentrar el indice del padre
-    int father = (index - 1) / 2;
-    // iterar mientras el índice del padre sea mayor o igual a 0
+void Heap<T, Compare>::shiftUp(int index) {
+    // mientras no llegue a la raiz
     while (index > 0) {
-        // comparo si el valor del indice es mayor al valor del padre
-        if (prioridad(index,father)) {
-            // si es mayor incrementar el valor
+        int father = (index - 1) / 2;
+        // si el hijo tiene mas prioridad que el padre, se intercambian
+        if (prioridad(index, father)) {
             swap(index, father);
             index = father;
-            father = (index - 1) / 2;
         } else {
-            // no es mayor, salirse de la funcion
-
+            // ya esta en su lugar
             return;
         }
     }
+}
+
+template <typename T, typename Compare>
+void Heap<T, Compare>::push(T data) {
+    // agregar el elemento al final de la lista
+    heap.push_back(data);
+    shiftUp(heap.size() - 1);
 }
 
 // regresa el de mayor prioridad sin sacarlo
