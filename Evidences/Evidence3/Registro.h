@@ -24,7 +24,6 @@ struct Registro {
     int hora;
 };
 
-
 // orden: IP, fecha, hora, mensaje
 bool OrdenRegistro(Registro r1, Registro r2) {
     if (r1.ipNum != r2.ipNum) {
@@ -60,7 +59,7 @@ int numeroMes(string mes) {
     return 0;
 }
 
-// true si el anio es bisiesto
+// true si el anno es bisiesto
 bool annoBisiesto(int year) {
     if (year % 400 == 0) {
         return true;
@@ -82,7 +81,7 @@ int DiaMes(int mes, int year) {
     return dias[mes - 1];
 }
 
-// true si el texto no esta vacio y solo tiene numeros
+// si el texto no esta vacio y solo tiene numeros
 bool validarNum(string texto) {
     if (texto == "") {
         return false;
@@ -96,6 +95,7 @@ bool validarNum(string texto) {
     return true;
 }
 
+// convierte un texto de puros digitos a numero: "14" -> 14
 int convertirNum(string texto) {
     int numero = 0;
     for (int i = 0; i < texto.size(); i++) {
@@ -119,9 +119,9 @@ bool validarHora(string t, int& segundos) {
         return false;
     }
 
-    int h = stoi(hh);
-    int m = stoi(mm);
-    int s = stoi(ss);
+    int h = convertirNum(hh);
+    int m = convertirNum(mm);
+    int s = convertirNum(ss);
     if (h > 23 || m > 59 || s > 59) {
         return false;
     }
@@ -141,7 +141,7 @@ bool validarIP(string ip, long long& numero) {
             if (validarNum(actual) == false || actual.size() > 3) {
                 return false;
             }
-            int valor = stoi(actual);
+            int valor = convertirNum(actual);
             if (valor > 255) {
                 return false;
             }
@@ -215,13 +215,13 @@ bool leerRegistro(string linea, Registro& r, string& motivo) {
         motivo = "anio invalido (" + anio + ")";
         return false;
     }
-    r.year = stoi(anio);
+    r.year = convertirNum(anio);
     // dia
     if (!validarNum(dia)) {
         motivo = "dia invalido (" + dia + ")";
         return false;
     }
-    r.day = stoi(dia);
+    r.day = convertirNum(dia);
     if (r.day < 1 || r.day > DiaMes(mes, r.year)) {
         motivo = "dia imposible (" + r.month + " " + dia + " " + anio + ")";
         return false;
