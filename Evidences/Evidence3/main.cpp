@@ -1,3 +1,4 @@
+
 // Allison Charlize Arriaza Chachagua
 // A00844457
 
@@ -34,7 +35,7 @@ struct ConteoIP {
     int registros;
 };
 
-// MaxHeap -> Ip mayor si los registros son iguales
+// MaxHeap -> Ip menor si los registros son iguales
 struct MasRegistros {
     bool operator()(ConteoIP a, ConteoIP b) {
         if (a.registros != b.registros) {
@@ -47,14 +48,23 @@ struct MasRegistros {
 
 // IP a texto
 string ipTexto(long long ip) {
-    return to_string((ip >> 24) & 255) + "." + to_string((ip >> 16) & 255) + "." + to_string((ip >> 8) & 255) + "." + to_string(ip & 255);
+    int num1 = ip / (256 * 256 * 256);
+    int num2 = (ip / (256 * 256)) % 256;
+    int num3 = (ip / 256) % 256;
+    int num4 = ip % 256;
+
+    return to_string(num1) + "." + to_string(num2) + "." + to_string(num3) + "." + to_string(num4);
 }
 
 int leerOpcion(int min, int max) {
     string texto;
     getline(cin, texto);
-    if (validarNum(texto) == false || texto.size() > 3) {
 
+    if (cin.fail() == true) {
+        return -2;
+    }
+
+    if (validarNum(texto) == false || texto.size() > 3) {
         return -1;
     }
 
@@ -66,20 +76,8 @@ int leerOpcion(int min, int max) {
     return valor;
 }
 
-// techo de log2(n), sin usar punto flotante
-int techoLog2(int n) {
-    int k = 0;
-    long potencia = 1;
-    while (potencia < n) {
-        potencia *= 2;
-        k++;
-    }
-    return k;
-}
+// ----------  lectura  ----------
 
-// ---------- 1. lectura y validacion ----------
-
-// Lee el JSON linea por linea, guarda los validos en registros
 // y construye el BST de IPs una sola vez.
 bool leerBitacora(string nombre, vector<Registro>& registros, BST<long long>& ips) {
     ifstream archivo(nombre);
@@ -87,25 +85,28 @@ bool leerBitacora(string nombre, vector<Registro>& registros, BST<long long>& ip
         cout << "No se pudo abrir " << nombre << endl;
         return false;
     }
+
     string linea;
     int numLinea = 0;
     int leidos = 0;
     vector<string> invalidos;
+
     while (getline(archivo, linea)) {
         numLinea++;
-        // solo nos interesan las lineas con un objeto
-        if ((int)linea.find('{') < 0) {
+
+        if (linea.find('{') == string::npos) {
             continue;
         }
+
         leidos++;
         Registro r;
         string motivo;
+
         if (leerRegistro(linea, r, motivo)) {
             registros.push_back(r);
             ips.insert(r.ipNum);
         } else {
-            invalidos.push_back("Registro #" + to_string(leidos) + " (linea " +
-                                to_string(numLinea) + "): " + motivo);
+            invalidos.push_back("Registro #" + to_string(leidos) + " (linea " + to_string(numLinea) + "): " + motivo);
         }
     }
     archivo.close();
@@ -114,14 +115,16 @@ bool leerBitacora(string nombre, vector<Registro>& registros, BST<long long>& ip
     cout << "Registros leidos:   " << leidos << endl;
     cout << "Registros validos:  " << registros.size() << endl;
     cout << "Registros invalidos: " << invalidos.size() << endl;
+
     for (int i = 0; i < (int)invalidos.size(); i++) {
         cout << "  - " << invalidos[i] << endl;
     }
+
     cout << "IPs distintas (nodos del BST): " << ips.size() << endl;
     return true;
 }
 
-// ---------- opciones 1 y 2: ordenamientos ----------
+// ----------  ordenamientos ----------
 
 // nombre de cada prediccion
 string textoPrediccion(int p) {
@@ -133,10 +136,15 @@ string textoPrediccion(int p) {
 
 // clasifica la razon comparaciones(2n) / comparaciones(n) en una de las 4 predicciones
 int clasificarRazon(double razon) {
-    if (razon < 1.5) return 1;
-    if (razon < 2.05) return 2;
-    if (razon < 3.0) return 3;
-    return 4;
+    if (razon < 1.5) {
+        return 1;
+    } else if (razon < 2.05) {
+        return 2;
+    } else if (razon < 3.0) {
+        return 3;
+    } else {
+        return 4;
+    }
 }
 
 // ordena con el heap indicado, escribe el archivo y muestra los resultados
@@ -149,11 +157,14 @@ void ordenar(vector<Registro> registros, string archivoSalida, string titulo) {
     cout << "  2. aprox. el doble" << endl;
     cout << "  3. un poco mas del doble" << endl;
     cout << "  4. aprox. cuatro veces" << endl;
+
     int prediccion = -1;
     while (prediccion < 0) {
         cout << "Tu prediccion (1-4): ";
         prediccion = leerOpcion(1, 4);
+
         if (prediccion == -2) return;
+
         if (prediccion == -1) {
             cout << "Opcion no valida, escribe un numero del 1 al 4." << endl;
         }
@@ -163,6 +174,7 @@ void ordenar(vector<Registro> registros, string archivoSalida, string titulo) {
     vector<Registro> ordenados = registros;
     long comparaciones = 0;
     int altura = 0;
+
     auto inicio = chrono::high_resolution_clock::now();
     HeapSort<Registro, Compare>(ordenados, comparaciones, altura);
     auto fin = chrono::high_resolution_clock::now();
@@ -180,8 +192,10 @@ void ordenar(vector<Registro> registros, string archivoSalida, string titulo) {
     for (int i = 0; i < (int)registros.size(); i++) {
         doble.push_back(registros[i]);
     }
+
     long comparacionesDoble = 0;
     int alturaDoble = 0;
+
     HeapSort<Registro, Compare>(doble, comparacionesDoble, alturaDoble);
     double razon = (double)comparacionesDoble / comparaciones;
     int real = clasificarRazon(razon);
@@ -193,8 +207,10 @@ void ordenar(vector<Registro> registros, string archivoSalida, string titulo) {
     cout << "Altura del heap:       " << altura << endl;
     cout << "Con el doble (" << doble.size() << " registros): " << comparacionesDoble
          << " comparaciones (x" << razon << ")" << endl;
+
     cout << "Tu prediccion: " << textoPrediccion(prediccion)
          << " | Resultado: " << textoPrediccion(real) << endl;
+
     if (prediccion == real) {
         cout << "La prediccion SI coincidio. Heap Sort es O(n log n)." << endl;
     } else {
@@ -212,6 +228,7 @@ void top10(BST<long long>& ips) {
     ips.inOrder(lista, conteos);
 
     Heap<ConteoIP, MasRegistros> heap;
+
     for (int i = 0; i < (int)lista.size(); i++) {
         ConteoIP c;
         c.ip = lista[i];
@@ -222,6 +239,7 @@ void top10(BST<long long>& ips) {
     cout << endl << " ============Top 10 de IPs con mas registros ==========" << endl;
     int lugar = 0;
     int ultimoConteo = 0;
+
     // sacar los 10 primeros del heap
     while (lugar < 10 && heap.empty() == false) {
         ConteoIP c = heap.pop();
@@ -229,24 +247,29 @@ void top10(BST<long long>& ips) {
         cout << lugar << ". " << ipTexto(c.ip) << " - " << c.registros << " registros" << endl;
         ultimoConteo = c.registros;
     }
+
     // revisar si hay mas IPs empatadas con el lugar 10
     int IPempatadas = 0;
+
     while (heap.empty() == false && heap.top().registros == ultimoConteo) {
         heap.pop();
         IPempatadas++;
     }
+
     if (IPempatadas > 0) {
         cout << "Hay " << IPempatadas << " IP(s) mas con " << ultimoConteo << " registros fuera del top 10." << endl;
     }
+    
 }
 
-// ---------- opcion 4: busqueda ----------
+// -------- busqueda ----------
 
 void buscarIP(BST<long long>& ips) {
     cout << endl << "========== Busqueda por IP ==========" << endl;
     long long ipNum = 0;
     string ip;
     bool valida = false;
+
     // pedir la IP
     while (valida == false) {
         cout << "IP a buscar: ";
@@ -255,7 +278,9 @@ void buscarIP(BST<long long>& ips) {
         // formato no valido
         if (cin.fail() == true) {
             return;
+
         }
+
         valida = validarIP(ip, ipNum);
         if (valida == false) {
             cout << "Formato no valido: deben ser 4 numeros entre 0 y 255 separados por un punto (.)" << endl;
@@ -264,16 +289,24 @@ void buscarIP(BST<long long>& ips) {
 
     int comparaciones = 0;
     int veces = ips.search(ipNum, comparaciones);
+
     if (veces > 0) {
         cout << "La IP " << ip << " aparece " << veces << " veces en el archivo." << endl;
     } else {
         cout << "No hay registros para la IP " << ip << "." << endl;
     }
+
     // comparaciones y altura
     int n = ips.size();
+    int alturaBalanceado = -1;
+
+    if (n > 0) {
+        alturaBalanceado = ceil(log2(n));
+    }
+
     cout << "Comparaciones de la busqueda: " << comparaciones << endl;
     cout << "Altura actual del BST: " << ips.height() << endl;
-    cout << "Altura si estuviera balanceado (log2 n hacia arriba, n = " << n << " IPs): " << ceil(log2(n)) << endl;
+    cout << "Altura si estuviera balanceado (log2 n hacia arriba, n = " << n << " IPs): " << alturaBalanceado << endl;
 }
 
 // ---------------------------------------- menu ------------------------------------------------
@@ -281,7 +314,8 @@ void buscarIP(BST<long long>& ips) {
 int main() {
     vector<Registro> registros;
     BST<long long> ips;
-    // si no se pudo abrir el archivo, se termina el programa
+
+    // si no se pudo abrir el archivo termina el programa
     if (leerBitacora(archivoLog, registros, ips) == false) {
         return 1;
     }
@@ -295,27 +329,39 @@ int main() {
         cout << "4. Buscar una IP" << endl;
         cout << "5. Salir" << endl;
         cout << "Opcion: ";
+
         opcion = leerOpcion(1, 5);
+
         // si ya no hay nada que leer, se sale
         if (cin.fail() == true) {
             break;
         }
+
         try {
             if (opcion == 1) {
                 ordenar<RegistroMayor>(registros, salidaMax, "Ordenar de mayor a menor (MaxHeap)");
+
             } else if (opcion == 2) {
                 ordenar<RegistroMenor>(registros, salidaMin, "Ordenar de menor a mayor (MinHeap)");
+
             } else if (opcion == 3) {
                 top10(ips);
+
             } else if (opcion == 4) {
                 buscarIP(ips);
+
             } else if (opcion == -1) {
                 cout << "Opcion no valida, escribe un numero del 1 al 5." << endl;
+
+
             }
-        } catch (exception& e) {
+
+
+        } catch (out_of_range& e) {
             cout << "Ocurrio un error: " << e.what() << endl;
         }
     }
+
     cout << "Fin del programa." << endl;
     return 0;
 }

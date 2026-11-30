@@ -155,7 +155,7 @@ bool validarIP(string ip, long long& numero) {
     return cantNumeroIP == 4;
 }
 
-// ---------- lectura del JSON ---------- (IA)
+// ---------- lectura del JSON ----------  Ayuda (IA)
 
 string searchCampo(string linea, string campo, bool& encontrado) {
     encontrado = false;
@@ -164,18 +164,18 @@ string searchCampo(string linea, string campo, bool& encontrado) {
     if (pos == -1) {
         return "";
     }
-    // brincar el nombre del campo
+
     pos = pos + buscar.size();
     string valor = "";
     if (linea[pos] == '"') {
-        // es texto: copiar hasta la siguiente comilla
+
         pos++;
         while (pos < linea.size() && linea[pos] != '"') {
             valor = valor + linea[pos];
             pos++;
         }
     } else {
-        // es numero: copiar hasta la coma o la llave
+
         while (pos < linea.size() && linea[pos] != ',' && linea[pos] != '}') {
             valor = valor + linea[pos];
             pos++;
@@ -186,7 +186,6 @@ string searchCampo(string linea, string campo, bool& encontrado) {
 }
 
 // convierte una linea del JSON en Registro
-// si algo esta mal regresa false y guarda el motivo
 bool leerRegistro(string linea, Registro& r, string& motivo) {
     bool ok1, ok2, ok3, ok4, ok5, ok6;
     r.month = searchCampo(linea, "month", ok1);
@@ -215,8 +214,10 @@ bool leerRegistro(string linea, Registro& r, string& motivo) {
         motivo = "anio invalido (" + anio + ")";
         return false;
     }
+
     r.year = convertirNum(anio);
     // dia
+
     if (!validarNum(dia)) {
         motivo = "dia invalido (" + dia + ")";
         return false;
@@ -241,7 +242,7 @@ bool leerRegistro(string linea, Registro& r, string& motivo) {
         motivo = "mensaje vacio";
         return false;
     }
-    // fecha como numero para comparar: 2024 11 13 -> 20241113
+    // fecha como numero para comparar: 2024/11/3-> 20241113
     r.fecha = r.year * 10000 + mes * 100 + r.day;
     return true;
 }

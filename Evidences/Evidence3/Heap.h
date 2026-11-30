@@ -11,8 +11,8 @@ template <typename T, typename Compare>
 class Heap {
 private:
     vector<T> heap;
-    Compare comp; // decide la prioridad
-    long comparaciones; // contador de comparaciones
+    Compare comp; 
+    long comparaciones; 
     void swap(int a, int b);
     bool prioridad(int i, int j);
     void shiftDown(int aux);
@@ -38,13 +38,12 @@ template <typename T, typename Compare>
 void Heap<T, Compare>::shiftDown(int aux) {
     // obtener el ultimo parent
     int lastParent = heap.size() / 2 - 1;
-    // iteramos mientras los hijos de aux sean padres
     while (aux <= lastParent) {
         //  índice de primer hijo
         int first = aux * 2 + 1;
-        // validar si aux tiene 2 hijos o 1 hijo
 
-        int elder; // Hijo mayor 
+        // validar si aux tiene 2 hijos o 1 hijo
+        int elder;
         if (first == heap.size()-1) {
             elder = first;
         } else {
@@ -55,9 +54,7 @@ void Heap<T, Compare>::shiftDown(int aux) {
         }
         // comparar si el más grande de los hijos es mayor a aux
         if (prioridad(elder, aux)) {
-            // el mayor de los hijos es de mayor priodidad que el padre
             swap(aux, elder);
-            // cambiar el valor de aux igual a elder
             aux = elder;
         } else {
             aux = lastParent+1;
@@ -65,16 +62,15 @@ void Heap<T, Compare>::shiftDown(int aux) {
     }
 }
 
-// constructor en base a una lista
+
 template <typename T, typename Compare>
 Heap<T, Compare>::Heap(std::vector<T> list) {
-    // actualizar heap con el valor de list
     comparaciones =0;
     heap = list;
     // determinar cual es el último de los padres
     int lastParent = heap.size() / 2 - 1;
-    // iterar esde el último de los padres hasta el primero
     int parent = lastParent;
+    
     while (parent >= 0) {
         shiftDown(parent);
         parent--;
