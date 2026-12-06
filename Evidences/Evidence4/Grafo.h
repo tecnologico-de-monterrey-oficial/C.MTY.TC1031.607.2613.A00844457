@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "HashTable.h"
-#include "MinHeap.h"
+#include "miniHeap.h"
 using namespace std;
 
 const int INF = 1000000000;
