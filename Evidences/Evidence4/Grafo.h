@@ -30,9 +30,9 @@ string normalizar(string texto) {
         string conAcento = acentos[i][0];
         string sinAcento = acentos[i][1];
 
-        
-        int pos = texto.find(conAcento);
-        while (pos != (int)string::npos) {
+
+        size_t pos = texto.find(conAcento);
+        while (pos != string::npos) {
             texto.replace(pos, conAcento.size(), sinAcento);
             pos = texto.find(conAcento);
         }
@@ -201,7 +201,8 @@ public:
 
     // Busca una ciudad por nombre 
     int buscar(string nombre, int &comparaciones) {
-        return tabla.search(normalizar(nombre), comparaciones);
+        string clave = normalizar(nombre);
+        return tabla.search(clave, comparaciones);
     }
 
     int buscar(string nombre) {
@@ -349,8 +350,9 @@ public:
                 }
 
                 // Ruta mas rapido
-                if (dist[actual] + peso < dist[a.destino]) {
-                    dist[a.destino] = dist[actual] + peso;
+                int nuevaDist = dist[actual] + peso;
+                if (nuevaDist < dist[a.destino]) {
+                    dist[a.destino] = nuevaDist;
                     anterior[a.destino] = actual;
                     heap.push({dist[a.destino], a.destino});
                     resultado.relajaciones++;
@@ -374,7 +376,7 @@ public:
             alReves.push_back(ciudad);
             ciudad = anterior[ciudad];
         }
-        for (int i = alReves.size() - 1; i >= 0; i--) {
+        for (int i = (int)alReves.size() - 1; i >= 0; i--) {
             resultado.ruta.push_back(alReves[i]);
         }
 
