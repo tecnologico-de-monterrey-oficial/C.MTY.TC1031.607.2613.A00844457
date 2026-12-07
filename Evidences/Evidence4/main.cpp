@@ -226,7 +226,7 @@ void ordenAlfabetico() {
     ofstream salida("output602-1.out");
 
     for (int i = 0; i < (int)orden.size(); i++) {
-        cout << (4) << i + 1 << ". " << grafo.nombre(orden[i]) << endl;
+        cout << i + 1 << ". " << grafo.nombre(orden[i]) << endl;
         salida << grafo.nombre(orden[i]) << endl;
         if (orden[i] == malaga || orden[i] == ostersund) {
             cout << "   " << grafo.nombre(orden[i]) << " quedo en la posicion " << i + 1 << endl;
@@ -286,7 +286,7 @@ void mostrarRecorrido(string nombre, string archivo, vector<int> orden, vector<i
         visitado[ciudad] = true;
         salida << grafo.nombre(ciudad) << endl;
         if (nivel.empty()) {
-            cout << (4) << i + 1 << "  " << grafo.nombre(ciudad) << endl;
+            cout << i + 1 << "  " << grafo.nombre(ciudad) << endl;
         } else {
             cout << "  " << rellenar(grafo.nombre(ciudad), 25) << "nivel " << nivel[ciudad] << endl;
         }
@@ -398,13 +398,12 @@ void experimentoHash() {
     }
 
     cout << fixed << setprecision(3);
-    cout << rellenar("", 24) << (10) << "Polinomial" << (18) << "Primer caracter" << endl;
-    cout << rellenar("m final", 24) << (10) << polinomial.getM() << (18) << porLetra.getM() << endl;
-    cout << rellenar("alfa", 24) << (10) << polinomial.getAlfa() << (18) << porLetra.getAlfa() << endl;
-    cout << rellenar("Casillas vacias", 24) << (10) << polinomial.casillasVacias() << (18) << porLetra.casillasVacias() << endl;
-    cout << rellenar("Lista mas larga", 24) << (10) << polinomial.listaMayor() << (18) << porLetra.listaMayor() << endl;
-    cout << rellenar("Comparaciones promedio", 24) << (10) << polinomial.promedioComparaciones() << (18) << porLetra.promedioComparaciones() << endl;
-    cout << "Tus predicciones: " << prediccion1 << " y " << prediccion2 << endl;
+    cout << "Funcion hash\t\tPolinomial\tPrimer caracter" << endl;
+    cout << "m final\t\t\t" << polinomial.getM() << "\t\t" << porLetra.getM() << endl;
+    cout << "alfa\t\t\t" << polinomial.getAlfa() << "\t\t" << porLetra.getAlfa() << endl;
+    cout << "Casillas vacias\t\t" << polinomial.casillasVacias() << "\t\t" << porLetra.casillasVacias() << endl;
+    cout << "Lista mas larga\t\t" << polinomial.listaMayor() << "\t\t" << porLetra.listaMayor() << endl;
+    cout << "Comparaciones promedio\t" << polinomial.promedioComparaciones() << "\t\t" << porLetra.promedioComparaciones() << endl;
 }
 
 // ---------------- Menu ----------------
